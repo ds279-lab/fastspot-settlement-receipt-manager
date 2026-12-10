@@ -685,15 +685,67 @@ export const GracasCakesView: React.FC<{
     reader.readAsDataURL(file);
   };
 
+  const brandLines = profile.brandTitle
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const enterpriseFilenamePart = (brandLines.join(' ') || "GRACA'S CAKES").replace(
+    /[\\/:*?"<>|]/g,
+    '-'
+  );
+  const subtotalFilenamePart = formatCakeMoney(subtotal, currency).replace(
+    /[\\/:*?"<>|]/g,
+    '-'
+  );
+  const printPdfTitle = `${enterpriseFilenamePart} - ${subtotalFilenamePart}`;
+  const savedDocumentTitleRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleBeforePrint = () => {
+      if (savedDocumentTitleRef.current === null) {
+        savedDocumentTitleRef.current = document.title;
+      }
+      document.title = printPdfTitle;
+    };
+
+    const handleAfterPrint = () => {
+      if (savedDocumentTitleRef.current !== null) {
+        document.title = savedDocumentTitleRef.current;
+        savedDocumentTitleRef.current = null;
+      }
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+      handleAfterPrint();
+    };
+  }, [printPdfTitle]);
+
   const handlePrintReceipt = () => {
+    if (savedDocumentTitleRef.current === null) {
+      savedDocumentTitleRef.current = document.title;
+    }
     const pageStyle = document.createElement('style');
     pageStyle.textContent = '@page { size: letter portrait; margin: 0.25in; }';
+    let cleanedUp = false;
+
     const cleanup = () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
       document.body.classList.remove('printing-cake-receipt');
+      if (savedDocumentTitleRef.current !== null) {
+        document.title = savedDocumentTitleRef.current;
+        savedDocumentTitleRef.current = null;
+      }
       window.removeEventListener('afterprint', cleanup);
       pageStyle.remove();
     };
 
+    document.title = printPdfTitle;
     document.body.classList.add('printing-cake-receipt');
     document.head.appendChild(pageStyle);
     window.addEventListener('afterprint', cleanup, { once: true });
@@ -705,11 +757,6 @@ export const GracasCakesView: React.FC<{
       console.error('Failed to print receipt:', error);
     }
   };
-
-  const brandLines = profile.brandTitle
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
 
   return (
     <div className="space-y-6">

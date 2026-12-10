@@ -1,0 +1,196 @@
+/* Francisca Da Graca Bakery Receipt Styles (Single US Letter Page) */
+
+.francisca-receipt-outer-frame {
+  width: 760px;
+  height: 984px; /* 8.5 x 11 Letter aspect ratio */
+  background-color: #ffffff;
+  border: 1px solid #e7e3ea;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px -15px rgba(72, 56, 82, 0.2), 0 4px 16px rgba(31, 31, 36, 0.06);
+  box-sizing: border-box;
+}
+
+.francisca-receipt-sheet {
+  position: relative;
+  background-color: #ffffff;
+  color: #242428;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 52px 32px;
+  box-sizing: border-box;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+}
+
+.francisca-doc-title {
+  font-family: 'Great Vibes', cursive;
+  color: #1f1f22;
+  font-size: 4.15rem;
+  line-height: 0.95;
+  font-weight: 400;
+}
+
+.francisca-logo-badge {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border-radius: 9999px;
+  border: 1.5px solid #e2dee6;
+  background: radial-gradient(circle at 32% 35%, rgba(235, 224, 240, 0.65), rgba(249, 217, 224, 0.45) 55%, rgba(255, 255, 255, 0.92));
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.francisca-logo-script {
+  font-family: 'Great Vibes', cursive;
+  color: #2b282c;
+  font-size: 1.45rem;
+  line-height: 0.95;
+}
+
+.francisca-logo-sub {
+  font-family: 'Montserrat', sans-serif;
+  color: #6b6470;
+  font-size: 0.45rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.francisca-party-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #6d6b72;
+}
+
+.francisca-party-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e1e22;
+}
+
+.francisca-party-line {
+  font-size: 0.73rem;
+  font-weight: 400;
+  color: #36353a;
+  line-height: 1.45;
+}
+
+.francisca-box-border {
+  border: 1px solid #e4e1e7;
+}
+
+.francisca-grid-divider {
+  border-color: #e4e1e7;
+}
+
+.francisca-meta-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1e1e22;
+  text-transform: uppercase;
+}
+
+.francisca-meta-value {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: #323136;
+  margin-top: 2px;
+}
+
+.francisca-table-th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #1e1e22;
+  text-transform: uppercase;
+}
+
+.francisca-table-td {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #2d2c31;
+}
+
+.francisca-cake-watermark {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -44%);
+  width: 390px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.34;
+}
+
+.francisca-thank-you {
+  font-family: 'Great Vibes', cursive;
+  color: #242327;
+  font-size: 2.05rem;
+  line-height: 1.1;
+}
+
+.francisca-footer-link {
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: #49474d;
+  letter-spacing: 0.02em;
+}
+
+.francisca-social-pill {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #c8b6bf;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media print {
+  .francisca-print-sizer {
+    width: 100% !important;
+    height: 10.45in !important;
+    max-height: 10.45in !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .francisca-print-scaler {
+    width: 100% !important;
+    height: 10.45in !important;
+    max-height: 10.45in !important;
+    transform: none !important;
+  }
+
+  .francisca-receipt-outer-frame {
+    width: 100% !important;
+    height: 10.45in !important;
+    max-height: 10.45in !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .francisca-receipt-sheet {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0.42in 0.52in 0.36in !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

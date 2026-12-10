@@ -3,7 +3,8 @@
 @media print {
   body.printing-receipts #root,
   body.printing-loans #root,
-  body.printing-cake-receipt #root {
+  body.printing-cake-receipt #root,
+  body.printing-francisca-receipt #root {
     visibility: hidden;
   }
 
@@ -17,11 +18,14 @@
   body.printing-loans #root [data-print-table="loans"],
   body.printing-loans #root [data-print-table="loans"] *,
   body.printing-cake-receipt #root [data-print-cake-receipt="true"],
-  body.printing-cake-receipt #root [data-print-cake-receipt="true"] * {
+  body.printing-cake-receipt #root [data-print-cake-receipt="true"] *,
+  body.printing-francisca-receipt #root [data-print-francisca-receipt="true"],
+  body.printing-francisca-receipt #root [data-print-francisca-receipt="true"] * {
     visibility: visible;
   }
 
-  body.printing-cake-receipt #root [data-print-cake-receipt="true"] {
+  body.printing-cake-receipt #root [data-print-cake-receipt="true"],
+  body.printing-francisca-receipt #root [data-print-francisca-receipt="true"] {
     position: fixed;
     inset: 0;
     margin: 0 auto;

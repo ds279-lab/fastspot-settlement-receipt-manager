@@ -11,15 +11,24 @@ import {
   Home,
   Store,
   ChevronDown,
-  Cake
+  Cake,
+  CakeSlice
 } from 'lucide-react';
 
-export type AppTab = 'home' | 'receipts' | 'settlements' | 'rates' | 'loans' | 'gracas-cakes';
+export type AppTab =
+  | 'home'
+  | 'receipts'
+  | 'settlements'
+  | 'rates'
+  | 'loans'
+  | 'gracas-cakes'
+  | 'francisca-bakery';
 
 interface EnterpriseNavItem {
-  id: 'gracas-cakes';
+  id: 'gracas-cakes' | 'francisca-bakery';
   name: string;
   subtitle: string;
+  accentClass: string;
 }
 
 const OTHER_ENTERPRISES: EnterpriseNavItem[] = [
@@ -27,6 +36,13 @@ const OTHER_ENTERPRISES: EnterpriseNavItem[] = [
     id: 'gracas-cakes',
     name: "GRACA'S CAKES",
     subtitle: 'Cake & Pastry Receipts',
+    accentClass: 'bg-rose-100 text-rose-700',
+  },
+  {
+    id: 'francisca-bakery',
+    name: 'Francisca Da Graca Bakery',
+    subtitle: 'Bakery Invoices & Receipts',
+    accentClass: 'bg-purple-100 text-purple-700',
   },
 ];
 
@@ -52,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEnterprisesDropdownOpen, setIsEnterprisesDropdownOpen] = useState(false);
   const [isDrawerEnterprisesOpen, setIsDrawerEnterprisesOpen] = useState(
-    () => activeTab === 'gracas-cakes'
+    () => activeTab === 'gracas-cakes' || activeTab === 'francisca-bakery'
   );
   const enterprisesDropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -165,13 +181,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div
                 role="menu"
                 aria-label="Other Enterprises"
-                className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl z-40"
+                className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl z-40"
               >
                 <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Enterprises
                 </div>
                 {OTHER_ENTERPRISES.map((enterprise) => {
                   const isActive = activeTab === enterprise.id;
+                  const Icon = enterprise.id === 'francisca-bakery' ? CakeSlice : Cake;
                   return (
                     <button
                       key={enterprise.id}
@@ -187,11 +204,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                           : 'text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
-                        <Cake className="h-3.5 w-3.5" />
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${enterprise.accentClass}`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-bold tracking-wide">
+                        <span className="block truncate text-xs font-bold tracking-wide">
                           {enterprise.name}
                         </span>
                         <span className="block text-[11px] text-slate-500">
@@ -374,6 +393,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div className="mt-1 ml-4 space-y-1 border-l-2 border-rose-200 pl-3">
                     {OTHER_ENTERPRISES.map((enterprise) => {
                       const isActive = activeTab === enterprise.id;
+                      const Icon = enterprise.id === 'francisca-bakery' ? CakeSlice : Cake;
                       return (
                         <button
                           key={enterprise.id}
@@ -389,8 +409,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                               : 'text-slate-700 hover:bg-slate-50'
                           }`}
                         >
-                          <Cake className="h-3.5 w-3.5 shrink-0 text-rose-600" />
-                          <span>{enterprise.name}</span>
+                          <Icon
+                            className={`h-3.5 w-3.5 shrink-0 ${
+                              enterprise.id === 'francisca-bakery'
+                                ? 'text-purple-600'
+                                : 'text-rose-600'
+                            }`}
+                          />
+                          <span className="truncate">{enterprise.name}</span>
                         </button>
                       );
                     })}

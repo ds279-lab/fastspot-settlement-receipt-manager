@@ -16,6 +16,7 @@ import { RatesCalculatorView } from './components/RatesCalculatorView';
 import { MoneyLentView } from './components/MoneyLentView';
 import { HomeDashboard } from './components/HomeDashboard';
 import { GracasCakesView } from './components/GracasCakesView';
+import { FranciscaBakeryView } from './components/FranciscaBakeryView';
 import { 
   TransactionReceipt, 
   SettlementRecord, 
@@ -426,6 +427,10 @@ export default function App() {
 
         {activeTab === 'gracas-cakes' && (
           <GracasCakesView onNotify={showToast} />
+        )}
+
+        {activeTab === 'francisca-bakery' && (
+          <FranciscaBakeryView onNotify={showToast} />
         )}
       </main>
 

@@ -43,6 +43,9 @@ export interface CakeEnterpriseProfile {
 
 export interface CakeReceiptRecord {
   id: string;
+  enterpriseName?: string;
+  subtotal?: number;
+  savedName?: string;
   documentHeading: CakeDocumentHeading;
   receiptNumber: string;
   date: string;
@@ -639,8 +642,15 @@ export const GracasCakesView: React.FC<{
       return;
     }
 
+    const enterpriseName = brandLines.join(' ') || "GRACA'S CAKES";
+    const formattedSubtotal = formatCakeMoney(subtotal, currency);
+    const savedName = `${enterpriseName} - ${formattedSubtotal}`;
+
     const record: CakeReceiptRecord = {
       id: `graca-${Date.now()}`,
+      enterpriseName,
+      subtotal,
+      savedName,
       documentHeading,
       receiptNumber: receiptNumber.trim() || generateReceiptNumber(),
       date,
@@ -654,7 +664,7 @@ export const GracasCakesView: React.FC<{
     setSavedReceipts((prev) => [record, ...prev]);
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 2000);
-    onNotify?.(`Saved ${documentHeading} #${record.receiptNumber} for Graca's Cakes`);
+    onNotify?.(`Saved receipt as "${savedName}"`);
   };
 
   const handleLoadSavedReceipt = (record: CakeReceiptRecord) => {
@@ -666,7 +676,17 @@ export const GracasCakesView: React.FC<{
     setPricingMode(record.pricingMode);
     setItems(record.items);
     setShowSavedDrawer(false);
-    onNotify?.(`Loaded ${record.documentHeading} #${record.receiptNumber}`);
+    const total =
+      record.subtotal ??
+      record.items.reduce(
+        (sum, item) =>
+          sum + (record.pricingMode === 'unit' ? item.qty * item.unitPrice : item.linePrice),
+        0
+      );
+    const label =
+      record.savedName ||
+      `${record.enterpriseName || enterpriseFilenamePart} - ${formatCakeMoney(total, record.currency)}`;
+    onNotify?.(`Loaded "${label}"`);
   };
 
   const handleDeleteSavedReceipt = (id: string) => {
@@ -840,11 +860,16 @@ export const GracasCakesView: React.FC<{
             ) : (
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {savedReceipts.map((record) => {
-                  const total = record.items.reduce(
-                    (sum, item) =>
-                      sum + (record.pricingMode === 'unit' ? item.qty * item.unitPrice : item.linePrice),
-                    0
-                  );
+                  const total =
+                    record.subtotal ??
+                    record.items.reduce(
+                      (sum, item) =>
+                        sum + (record.pricingMode === 'unit' ? item.qty * item.unitPrice : item.linePrice),
+                      0
+                    );
+                  const displayEnterprise = record.enterpriseName || enterpriseFilenamePart;
+                  const displayName =
+                    record.savedName || `${displayEnterprise} - ${formatCakeMoney(total, record.currency)}`;
                   return (
                     <div
                       key={record.id}
@@ -856,11 +881,11 @@ export const GracasCakesView: React.FC<{
                         className="min-w-0 flex-1 text-left cursor-pointer"
                       >
                         <p className="truncate text-xs font-bold text-slate-900">
-                          {record.documentHeading} #{record.receiptNumber}
-                          {record.customerName ? ` · ${record.customerName}` : ''}
+                          {displayName}
                         </p>
-                        <p className="text-[11px] text-slate-500">
-                          {formatReceiptDate(record.date)} · {formatCakeMoney(total, record.currency)}
+                        <p className="truncate text-[11px] text-slate-500">
+                          {record.documentHeading} #{record.receiptNumber}
+                          {record.customerName ? ` · ${record.customerName}` : ''} · {formatReceiptDate(record.date)}
                         </p>
                       </button>
                       <button

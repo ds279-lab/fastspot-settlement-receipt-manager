@@ -25,12 +25,17 @@
     position: fixed;
     inset: 0;
     margin: 0 auto;
-    width: 100%;
-    max-width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 10.45in !important;
+    max-height: 10.45in !important;
+    overflow: hidden !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

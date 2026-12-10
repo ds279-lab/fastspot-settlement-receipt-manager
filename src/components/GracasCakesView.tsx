@@ -320,7 +320,7 @@ const GoldCircleLogoFrame: React.FC = () => (
 const WatercolorCupcakeIllustration: React.FC = () => (
   <svg
     viewBox="0 0 220 245"
-    className="w-40 sm:w-48 h-auto drop-shadow-xs select-none"
+    className="w-44 h-auto drop-shadow-xs select-none"
     aria-label="Cupcake illustration"
   >
     <defs>
@@ -509,8 +509,27 @@ export const GracasCakesView: React.FC<{
   const [showBrandingPanel, setShowBrandingPanel] = useState(false);
   const [showSavedDrawer, setShowSavedDrawer] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [previewScale, setPreviewScale] = useState(1);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = previewContainerRef.current;
+    if (!container) return;
+
+    const updateScale = () => {
+      const availableWidth = container.clientWidth;
+      if (availableWidth > 0) {
+        setPreviewScale(Math.min(1, availableWidth / 760));
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     try {
@@ -668,7 +687,7 @@ export const GracasCakesView: React.FC<{
 
   const handlePrintReceipt = () => {
     const pageStyle = document.createElement('style');
-    pageStyle.textContent = '@page { size: portrait; margin: 8mm; }';
+    pageStyle.textContent = '@page { size: letter portrait; margin: 0.25in; }';
     const cleanup = () => {
       document.body.classList.remove('printing-cake-receipt');
       window.removeEventListener('afterprint', cleanup);
@@ -1194,155 +1213,186 @@ export const GracasCakesView: React.FC<{
           </div>
         </section>
 
-        {/* Right: Live Printable Watercolor Receipt Preview */}
+        {/* Right: Live Printable Watercolor Receipt Preview (Single Letter Page) */}
         <section className="xl:col-span-7">
-          <div className="cake-receipt-outer-frame" data-print-cake-receipt="true">
-            <article className="cake-receipt-sheet">
-              {/* Decorative Watercolor + Gold Foil Splashes */}
-              <TopRightWatercolorSplash />
-              <BottomLeftWatercolorSplash />
+          <div className="mb-2 flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span>Single US Letter Page Preview (8.5&Prime; &times; 11&Prime;)</span>
+            <span>{Math.round(previewScale * 100)}% fit</span>
+          </div>
+          <div ref={previewContainerRef} className="w-full overflow-hidden">
+            <div
+              className="cake-print-sizer mx-auto"
+              data-print-cake-receipt="true"
+              style={{
+                width: `${760 * previewScale}px`,
+                height: `${984 * previewScale}px`,
+              }}
+            >
+              <div
+                className="cake-print-scaler"
+                style={{
+                  width: '760px',
+                  height: '984px',
+                  transform: `scale(${previewScale})`,
+                  transformOrigin: 'top left',
+                }}
+              >
+                <div className="cake-receipt-outer-frame">
+                  <article className="cake-receipt-sheet">
+                    {/* Decorative Watercolor + Gold Foil Splashes */}
+                    <TopRightWatercolorSplash />
+                    <BottomLeftWatercolorSplash />
 
-              {/* TOP HEADER: Gold Circle Logo + Sweeping Calligraphy Title */}
-              <div className="cake-receipt-content flex flex-wrap items-start justify-between gap-4 pt-1">
-                <div className="cake-logo-circle">
-                  <GoldCircleLogoFrame />
-                  {profile.logoImageUrl ? (
-                    <img
-                      src={profile.logoImageUrl}
-                      alt="Graca's Cakes logo"
-                      className="h-28 w-28 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="cake-logo-text px-3">
-                      <span className="block text-[2.05rem]">{profile.logoLine1}</span>
-                      <span className="block text-[2.05rem] -mt-1 ml-3">{profile.logoLine2}</span>
+                    {/* TOP HEADER: Gold Circle Logo + Sweeping Calligraphy Title */}
+                    <div className="cake-receipt-content flex items-start justify-between gap-4 pt-1">
+                      <div className="cake-logo-circle shrink-0">
+                        <GoldCircleLogoFrame />
+                        {profile.logoImageUrl ? (
+                          <img
+                            src={profile.logoImageUrl}
+                            alt="Graca's Cakes logo"
+                            className="h-28 w-28 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="cake-logo-text px-3">
+                            <span className="block text-[2.05rem]">{profile.logoLine1}</span>
+                            <span className="block text-[2.05rem] -mt-1 ml-3">{profile.logoLine2}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="text-right pt-2 pr-4">
+                        <h1 className="cake-doc-title">{documentHeading}</h1>
+                        <div className="cake-doc-meta mt-4">
+                          <p>No. {receiptNumber || '------'}</p>
+                          <p>{formatReceiptDate(date)}</p>
+                          {customerName.trim() && (
+                            <p className="mt-0.5 italic">Prepared for {customerName.trim()}</p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
 
-                <div className="text-right pt-2 sm:pr-4">
-                  <h1 className="cake-doc-title">{documentHeading}</h1>
-                  <div className="cake-doc-meta mt-4">
-                    <p>No. {receiptNumber || '------'}</p>
-                    <p>{formatReceiptDate(date)}</p>
-                    {customerName.trim() && (
-                      <p className="mt-0.5 italic">Prepared for {customerName.trim()}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
+                    {/* MIDDLE TABLE: Dusty Mauve Rules, Montserrat Headers, Cormorant Line Items */}
+                    <div className="cake-receipt-content my-4 flex-1 flex flex-col justify-center">
+                      <div className="cake-rule-thick" />
+                      <div className="cake-table-header grid grid-cols-12 items-center py-2.5 px-1">
+                        <div className="col-span-2">ITEM</div>
+                        <div className="col-span-2">QTY</div>
+                        <div className="col-span-5">DESCRIPTION</div>
+                        <div className="col-span-3 text-right">PRICE</div>
+                      </div>
+                      <div className="cake-rule-thin" />
 
-              {/* MIDDLE TABLE: Dusty Mauve Rules, Montserrat Headers, Cormorant Line Items */}
-              <div className="cake-receipt-content my-8">
-                <div className="cake-rule-thick" />
-                <div className="cake-table-header grid grid-cols-12 items-center py-3 px-1">
-                  <div className="col-span-2">ITEM</div>
-                  <div className="col-span-2">QTY</div>
-                  <div className="col-span-5">DESCRIPTION</div>
-                  <div className="col-span-3 text-right">PRICE</div>
-                </div>
-                <div className="cake-rule-thin" />
-
-                <div className="py-5 space-y-4 min-h-[210px]">
-                  {items.length === 0 ? (
-                    <p className="cake-table-row py-8 text-center italic text-[#8d6b64]">
-                      Add cake items on the left to populate this receipt.
-                    </p>
-                  ) : (
-                    items.map((item, idx) => (
                       <div
-                        key={item.id}
-                        className="cake-table-row grid grid-cols-12 items-baseline px-1"
+                        className={`${
+                          items.length > 7 ? 'py-2.5 space-y-1.5' : items.length > 5 ? 'py-3 space-y-2.5' : 'py-4 space-y-3.5'
+                        } min-h-[180px]`}
                       >
-                        <div className="col-span-2">{padTwo(idx + 1)}</div>
-                        <div className="col-span-2">{padTwo(item.qty)}</div>
-                        <div className="col-span-5 pr-2 break-words">
-                          {item.description || 'Cake Item'}
+                        {items.length === 0 ? (
+                          <p className="cake-table-row py-8 text-center italic text-[#8d6b64]">
+                            Add cake items on the left to populate this receipt.
+                          </p>
+                        ) : (
+                          items.map((item, idx) => (
+                            <div
+                              key={item.id}
+                              className={`cake-table-row grid grid-cols-12 items-baseline px-1 ${
+                                items.length > 7 ? '!text-[0.95rem]' : ''
+                              }`}
+                            >
+                              <div className="col-span-2">{padTwo(idx + 1)}</div>
+                              <div className="col-span-2">{padTwo(item.qty)}</div>
+                              <div className="col-span-5 pr-2 break-words">
+                                {item.description || 'Cake Item'}
+                              </div>
+                              <div className="col-span-3 text-right tabular-nums">
+                                {formatCakeMoney(getItemDisplayPrice(item), currency)}
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      <div className="cake-rule-thin mt-2" />
+                      <div className="grid grid-cols-12 items-center py-3 px-1">
+                        <div className="col-span-6 cake-subtotal-label">SUBTOTAL</div>
+                        <div className="col-span-6 text-right cake-subtotal-value tabular-nums">
+                          {formatCakeMoney(subtotal, currency)}
                         </div>
-                        <div className="col-span-3 text-right tabular-nums">
-                          {formatCakeMoney(getItemDisplayPrice(item), currency)}
-                        </div>
                       </div>
-                    ))
-                  )}
-                </div>
-
-                <div className="cake-rule-thin mt-4" />
-                <div className="grid grid-cols-12 items-center py-3.5 px-1">
-                  <div className="col-span-6 cake-subtotal-label">SUBTOTAL</div>
-                  <div className="col-span-6 text-right cake-subtotal-value tabular-nums">
-                    {formatCakeMoney(subtotal, currency)}
-                  </div>
-                </div>
-                <div className="cake-rule-thick" />
-              </div>
-
-              {/* BOTTOM FOOTER: Cupcake Illustration, Brand Name, Contact Info & Thank You */}
-              <div className="cake-receipt-content pt-2">
-                <div className="grid grid-cols-1 sm:grid-cols-12 items-end gap-4">
-                  {/* Left: Watercolor Cupcake */}
-                  <div className="sm:col-span-5 flex justify-center sm:justify-start">
-                    <WatercolorCupcakeIllustration />
-                  </div>
-
-                  {/* Right: Brand + Contact Details + Thank You */}
-                  <div className="sm:col-span-7 flex flex-col justify-between gap-6 pb-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="cake-brand-stack">
-                        {brandLines.map((line, i) => (
-                          <div key={i}>{line}</div>
-                        ))}
-                      </div>
-
-                      <div className="space-y-2">
-                        {profile.address && (
-                          <div className="cake-contact-row flex items-center gap-2.5">
-                            <ContactPinIcon />
-                            <span>{profile.address}</span>
-                          </div>
-                        )}
-                        {profile.website && (
-                          <div className="cake-contact-row flex items-center gap-2.5">
-                            <ContactGlobeIcon />
-                            <span>{profile.website}</span>
-                          </div>
-                        )}
-                        {profile.phone && (
-                          <div className="cake-contact-row flex items-center gap-2.5">
-                            <ContactPhoneIcon />
-                            <span>{profile.phone}</span>
-                          </div>
-                        )}
-                        {profile.email && (
-                          <div className="cake-contact-row flex items-center gap-2.5">
-                            <ContactMailIcon />
-                            <span>{profile.email}</span>
-                          </div>
-                        )}
-                      </div>
+                      <div className="cake-rule-thick" />
                     </div>
 
-                    <div className="text-center sm:text-right sm:pr-4">
-                      <div className="inline-flex items-center justify-center gap-1.5">
-                        <span className="cake-thank-you">{profile.thankYouText}</span>
-                        <svg
-                          viewBox="0 0 30 24"
-                          className="h-5 w-5 -mt-3 text-[#3b2620]"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          aria-hidden="true"
-                        >
-                          <path d="M10,18 C10,18 3,12.5 3,7.5 C3,4.8 5,3 7.3,3 C8.8,3 9.7,4 10,4.8 C10.3,4 11.2,3 12.7,3 C15,3 17,4.8 17,7.5 C17,12.5 10,18 10,18 Z" />
-                          <path d="M22,12 C22,12 18,8.8 18,6 C18,4.4 19.2,3.4 20.5,3.4 C21.4,3.4 21.8,4 22,4.4 C22.2,4 22.6,3.4 23.5,3.4 C24.8,3.4 26,4.4 26,6 C26,8.8 22,12 22,12 Z" />
-                        </svg>
+                    {/* BOTTOM FOOTER: Cupcake Illustration, Brand Name, Contact Info & Thank You */}
+                    <div className="cake-receipt-content pt-1">
+                      <div className="grid grid-cols-12 items-end gap-4">
+                        {/* Left: Watercolor Cupcake */}
+                        <div className="col-span-5 flex justify-start">
+                          <WatercolorCupcakeIllustration />
+                        </div>
+
+                        {/* Right: Brand + Contact Details + Thank You */}
+                        <div className="col-span-7 flex flex-col justify-between gap-5 pb-2">
+                          <div className="flex flex-row items-center justify-between gap-4">
+                            <div className="cake-brand-stack shrink-0">
+                              {brandLines.map((line, i) => (
+                                <div key={i}>{line}</div>
+                              ))}
+                            </div>
+
+                            <div className="space-y-1.5 min-w-0">
+                              {profile.address && (
+                                <div className="cake-contact-row flex items-center gap-2">
+                                  <ContactPinIcon />
+                                  <span className="break-words">{profile.address}</span>
+                                </div>
+                              )}
+                              {profile.website && (
+                                <div className="cake-contact-row flex items-center gap-2">
+                                  <ContactGlobeIcon />
+                                  <span className="break-all">{profile.website}</span>
+                                </div>
+                              )}
+                              {profile.phone && (
+                                <div className="cake-contact-row flex items-center gap-2">
+                                  <ContactPhoneIcon />
+                                  <span>{profile.phone}</span>
+                                </div>
+                              )}
+                              {profile.email && (
+                                <div className="cake-contact-row flex items-center gap-2">
+                                  <ContactMailIcon />
+                                  <span className="break-all">{profile.email}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="text-right pr-3">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <span className="cake-thank-you">{profile.thankYouText}</span>
+                              <svg
+                                viewBox="0 0 30 24"
+                                className="h-5 w-5 -mt-3 text-[#3b2620]"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                aria-hidden="true"
+                              >
+                                <path d="M10,18 C10,18 3,12.5 3,7.5 C3,4.8 5,3 7.3,3 C8.8,3 9.7,4 10,4.8 C10.3,4 11.2,3 12.7,3 C15,3 17,4.8 17,7.5 C17,12.5 10,18 10,18 Z" />
+                                <path d="M22,12 C22,12 18,8.8 18,6 C18,4.4 19.2,3.4 20.5,3.4 C21.4,3.4 21.8,4 22,4.4 C22.2,4 22.6,3.4 23.5,3.4 C24.8,3.4 26,4.4 26,6 C26,8.8 22,12 22,12 Z" />
+                              </svg>
+                            </div>
+                            <p className="cake-gratitude-line mt-1">{profile.gratitudeText}</p>
+                          </div>
+                        </div>
                       </div>
-                      <p className="cake-gratitude-line mt-1">{profile.gratitudeText}</p>
                     </div>
-                  </div>
+                  </article>
                 </div>
               </div>
-            </article>
+            </div>
           </div>
         </section>
       </div>

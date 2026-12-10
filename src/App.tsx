@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, AppTab } from './components/Navbar';
 import { SummaryMetrics } from './components/SummaryMetrics';
 import { ReceiptsTable } from './components/ReceiptsTable';
 import { UploadModal } from './components/UploadModal';
@@ -15,6 +15,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { RatesCalculatorView } from './components/RatesCalculatorView';
 import { MoneyLentView } from './components/MoneyLentView';
 import { HomeDashboard } from './components/HomeDashboard';
+import { GracasCakesView } from './components/GracasCakesView';
 import { 
   TransactionReceipt, 
   SettlementRecord, 
@@ -92,7 +93,7 @@ export default function App() {
   });
 
   // UI state
-  const [activeTab, setActiveTab] = useState<'home' | 'receipts' | 'settlements' | 'rates' | 'loans'>('home');
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedReceiptIds, setSelectedReceiptIds] = useState<string[]>([]);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [uploadTransferType, setUploadTransferType] = useState<'SEND' | 'RECEIVE'>('SEND');
@@ -421,6 +422,10 @@ export default function App() {
             onToggleStatus={handleToggleLoanStatus}
             onRecordPayment={handleRecordLoanPayment}
           />
+        )}
+
+        {activeTab === 'gracas-cakes' && (
+          <GracasCakesView onNotify={showToast} />
         )}
       </main>
 

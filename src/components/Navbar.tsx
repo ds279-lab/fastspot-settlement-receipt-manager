@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import faviconUrl from '../../path/favicon.ico';
 import { 
   Layers, 
@@ -8,11 +8,31 @@ import {
   RotateCcw,
   HandCoins,
   X,
-  Home
+  Home,
+  Store,
+  ChevronDown,
+  Cake
 } from 'lucide-react';
+
+export type AppTab = 'home' | 'receipts' | 'settlements' | 'rates' | 'loans' | 'gracas-cakes';
+
+interface EnterpriseNavItem {
+  id: 'gracas-cakes';
+  name: string;
+  subtitle: string;
+}
+
+const OTHER_ENTERPRISES: EnterpriseNavItem[] = [
+  {
+    id: 'gracas-cakes',
+    name: "GRACA'S CAKES",
+    subtitle: 'Cake & Pastry Receipts',
+  },
+];
+
 interface NavbarProps {
-  activeTab: 'home' | 'receipts' | 'settlements' | 'rates' | 'loans';
-  setActiveTab: (tab: 'home' | 'receipts' | 'settlements' | 'rates' | 'loans') => void;
+  activeTab: AppTab;
+  setActiveTab: (tab: AppTab) => void;
   onOpenSettlement: () => void;
   onOpenSettings: () => void;
   onResetData: () => void;
@@ -30,17 +50,47 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeLoansCount,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isEnterprisesDropdownOpen, setIsEnterprisesDropdownOpen] = useState(false);
+  const [isDrawerEnterprisesOpen, setIsDrawerEnterprisesOpen] = useState(
+    () => activeTab === 'gracas-cakes'
+  );
+  const enterprisesDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const isEnterpriseActive = OTHER_ENTERPRISES.some((enterprise) => enterprise.id === activeTab);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
+    if (isEnterpriseActive) {
+      setIsDrawerEnterprisesOpen(true);
+    }
+  }, [isEnterpriseActive]);
+
+  useEffect(() => {
+    if (!isMenuOpen && !isEnterprisesDropdownOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        setIsEnterprisesDropdownOpen(false);
+      }
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isEnterprisesDropdownOpen &&
+        enterprisesDropdownRef.current &&
+        !enterprisesDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsEnterprisesDropdownOpen(false);
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMenuOpen]);
+    window.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen, isEnterprisesDropdownOpen]);
 
   return (
     <header className="border-b border-slate-200 bg-white sticky top-0 z-30 shadow-xs">
@@ -49,16 +99,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-3">
           <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            FASTSPOT TRANSFERS
+            FASTSPOT ARCADE
           </span>
           <span className="text-slate-400 hidden sm:inline">|</span>
           <span className="text-slate-300 hidden sm:inline">Operator console · UGX · USD · EUR · DZD</span>
-          <span className="text-slate-500 hidden md:inline">Laposte - 007 99999 0043606637 24</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="bg-slate-800 px-2 py-0.5 rounded text-[11px] text-slate-300 font-mono">
-            Rate: 1 USD = 238.00 DA · Fee: 8%
-          </span>
           <span className="text-emerald-400 text-[11px] font-medium bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded">
             Internal Tool
           </span>
@@ -94,6 +140,71 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Action button cluster */}
         <div className="flex flex-wrap items-center gap-2">
+          <div className="relative" ref={enterprisesDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setIsEnterprisesDropdownOpen((open) => !open)}
+              aria-haspopup="menu"
+              aria-expanded={isEnterprisesDropdownOpen}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-xs font-semibold shadow-xs transition-colors cursor-pointer ${
+                isEnterpriseActive
+                  ? 'border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Store className="h-3.5 w-3.5 text-rose-600" />
+              <span>Other Enterprises</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  isEnterprisesDropdownOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {isEnterprisesDropdownOpen && (
+              <div
+                role="menu"
+                aria-label="Other Enterprises"
+                className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl z-40"
+              >
+                <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Enterprises
+                </div>
+                {OTHER_ENTERPRISES.map((enterprise) => {
+                  const isActive = activeTab === enterprise.id;
+                  return (
+                    <button
+                      key={enterprise.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setActiveTab(enterprise.id);
+                        setIsEnterprisesDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-rose-50 text-rose-800'
+                          : 'text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+                        <Cake className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold tracking-wide">
+                          {enterprise.name}
+                        </span>
+                        <span className="block text-[11px] text-slate-500">
+                          {enterprise.subtitle}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <button
             onClick={onOpenSettlement}
             type="button"
@@ -239,6 +350,54 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </button>
 
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setIsDrawerEnterprisesOpen((open) => !open)}
+                  aria-expanded={isDrawerEnterprisesOpen}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold transition-colors cursor-pointer ${
+                    isEnterpriseActive
+                      ? 'bg-rose-50 text-rose-700'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Store className="h-4 w-4 shrink-0 text-rose-600" />
+                  <span>Other Enterprises</span>
+                  <ChevronDown
+                    className={`ml-auto h-4 w-4 transition-transform ${
+                      isDrawerEnterprisesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {isDrawerEnterprisesOpen && (
+                  <div className="mt-1 ml-4 space-y-1 border-l-2 border-rose-200 pl-3">
+                    {OTHER_ENTERPRISES.map((enterprise) => {
+                      const isActive = activeTab === enterprise.id;
+                      return (
+                        <button
+                          key={enterprise.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(enterprise.id);
+                            setIsMenuOpen(false);
+                          }}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-bold transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-rose-50 text-rose-700'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Cake className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                          <span>{enterprise.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               <div className="my-3 border-t border-slate-200" />
 
               <button
@@ -267,7 +426,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             <div className="border-t border-slate-200 px-5 py-3 text-[11px] text-slate-500">
-              FASTSPOT TRANSFERS · Internal Tool
+              FASTSPOT ARCADE · Internal Tool
             </div>
           </aside>
         </div>

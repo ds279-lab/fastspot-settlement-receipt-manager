@@ -40,6 +40,7 @@ export interface FranciscaBakeryProfile {
   logoScriptLine: string;
   logoSubLine: string;
   logoImageUrl: string;
+  stampImageUrl: string;
   fromAddress: string;
   fromEmail: string;
   fromPhone: string;
@@ -84,6 +85,7 @@ const DEFAULT_PROFILE: FranciscaBakeryProfile = {
   logoScriptLine: 'Francisca',
   logoSubLine: 'DA GRACA BAKERY',
   logoImageUrl: '',
+  stampImageUrl: '',
   fromAddress: '220 Windmill St., Kampala',
   fromEmail: 'orders@franciscadagraca.com',
   fromPhone: '123-456-8888',
@@ -258,6 +260,7 @@ export const FranciscaBakeryView: React.FC<{
   const [justSaved, setJustSaved] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const stampInputRef = useRef<HTMLInputElement | null>(null);
   const { containerRef: previewContainerRef, scale: previewScale } = useLetterPreviewScale(760);
 
   useEffect(() => {
@@ -437,6 +440,18 @@ export const FranciscaBakeryView: React.FC<{
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setProfile((prev) => ({ ...prev, logoImageUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleStampUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProfile((prev) => ({ ...prev, stampImageUrl: reader.result as string }));
       }
     };
     reader.readAsDataURL(file);
@@ -956,6 +971,33 @@ export const FranciscaBakeryView: React.FC<{
                     )}
                   </div>
 
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={stampInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleStampUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => stampInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      <Upload className="h-3 w-3" />
+                      Upload Total Stamp
+                    </button>
+                    {profile.stampImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setProfile((p) => ({ ...p, stampImageUrl: '' }))}
+                        className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Remove Stamp
+                      </button>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="col-span-2">
                       <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">
@@ -1208,8 +1250,16 @@ export const FranciscaBakeryView: React.FC<{
                         <div className="col-span-2 border-l border-[#e4e1e7] px-3 py-2.5 text-center francisca-table-th">
                           TOTAL
                         </div>
-                        <div className="col-span-2 border-l border-[#e4e1e7] px-3.5 py-2.5 text-right text-[0.78rem] font-bold text-[#1e1e22] tabular-nums">
+                        <div className="francisca-total-amount col-span-2 border-l border-[#e4e1e7] px-3.5 py-2.5 text-right text-[0.78rem] font-bold text-[#1e1e22] tabular-nums">
                           {formatBakeryMoney(grandTotal, currency)}
+                          {profile.stampImageUrl && (
+                            <img
+                              src={profile.stampImageUrl}
+                              alt=""
+                              aria-hidden="true"
+                              className="francisca-total-stamp"
+                            />
+                          )}
                         </div>
                       </div>
                     </div>

@@ -159,6 +159,24 @@
   justify-content: center;
 }
 
+.francisca-total-amount {
+  position: relative;
+}
+
+.francisca-total-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 148px;
+  height: 54px;
+  object-fit: contain;
+  opacity: 0.78;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+
 @media print {
   .francisca-print-sizer {
     width: 100% !important;

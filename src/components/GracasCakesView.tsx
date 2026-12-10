@@ -32,6 +32,7 @@ export interface CakeEnterpriseProfile {
   logoLine1: string;
   logoLine2: string;
   logoImageUrl: string;
+  stampImageUrl: string;
   brandTitle: string;
   address: string;
   website: string;
@@ -63,6 +64,7 @@ const DEFAULT_PROFILE: CakeEnterpriseProfile = {
   logoLine1: "Graca's",
   logoLine2: 'Cakes',
   logoImageUrl: '',
+  stampImageUrl: '',
   brandTitle: "GRACA'S\nCAKES",
   address: 'KAMPALA, UGANDA',
   website: 'www.gracascakes.com',
@@ -515,6 +517,7 @@ export const GracasCakesView: React.FC<{
   const [previewScale, setPreviewScale] = useState(1);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const stampInputRef = useRef<HTMLInputElement | null>(null);
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -700,6 +703,18 @@ export const GracasCakesView: React.FC<{
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setProfile((prev) => ({ ...prev, logoImageUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleStampUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProfile((prev) => ({ ...prev, stampImageUrl: reader.result as string }));
       }
     };
     reader.readAsDataURL(file);
@@ -1207,6 +1222,33 @@ export const GracasCakesView: React.FC<{
                     )}
                   </div>
 
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={stampInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleStampUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => stampInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      <Upload className="h-3 w-3" />
+                      Upload Subtotal Stamp
+                    </button>
+                    {profile.stampImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setProfile((p) => ({ ...p, stampImageUrl: '' }))}
+                        className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Remove Stamp
+                      </button>
+                    )}
+                  </div>
+
                   <div>
                     <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">
                       Stacked Brand Name (line breaks allowed)
@@ -1389,8 +1431,16 @@ export const GracasCakesView: React.FC<{
                       <div className="cake-rule-thin mt-2" />
                       <div className="grid grid-cols-12 items-center py-3 px-1">
                         <div className="col-span-6 cake-subtotal-label">SUBTOTAL</div>
-                        <div className="col-span-6 text-right cake-subtotal-value tabular-nums">
+                        <div className="cake-subtotal-stamp-target col-span-6 text-right cake-subtotal-value tabular-nums">
                           {formatCakeMoney(subtotal, currency)}
+                          {profile.stampImageUrl && (
+                            <img
+                              src={profile.stampImageUrl}
+                              alt=""
+                              aria-hidden="true"
+                              className="cake-subtotal-stamp"
+                            />
+                          )}
                         </div>
                       </div>
                       <div className="cake-rule-thick" />

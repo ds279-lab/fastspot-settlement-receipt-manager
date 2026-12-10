@@ -137,6 +137,24 @@
   letter-spacing: 0.04em;
 }
 
+.cake-subtotal-stamp-target {
+  position: relative;
+}
+
+.cake-subtotal-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 190px;
+  height: 65px;
+  object-fit: contain;
+  opacity: 0.78;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+
 /* Footer Brand & Contact */
 .cake-brand-stack {
   font-family: 'Cormorant Garamond', Georgia, serif;
